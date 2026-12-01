@@ -896,13 +896,60 @@
 
     .prose code {
       font-family: var(--font-sans);
-      font-size: 0.88em;
+      font-size: 0.86em;
       font-weight: 600;
-      padding: 0.1em 0.4em;
+      padding: 0.08em 0.38em;
       border-radius: 3px;
       background: var(--surface-subtle);
       border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .concept-chip {
+      display: inline;
+      font-family: var(--font-sans);
+      font-size: 0.86em;
+      font-weight: 600;
+      line-height: 1.4;
+      padding: 0.08em 0.42em;
+      border-radius: 3px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
       color: var(--accent);
+      cursor: pointer;
+      vertical-align: baseline;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .concept-chip::after {
+      content: ' ↗';
+      font-size: 0.74em;
+      opacity: 0.78;
+    }
+
+    .concept-chip:hover {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    body[data-theme="eink"] .prose code {
+      background: #F4F4F4;
+      border: 1px solid #444444;
+      color: #000000;
+    }
+
+    body[data-theme="eink"] .concept-chip {
+      background: #FFFFFF;
+      border: 1.5px solid #000000;
+      color: #000000;
+      font-weight: 700;
+    }
+
+    body[data-theme="eink"] .concept-chip:hover,
+    body[data-theme="eink"] .concept-chip:active {
+      background: #000000;
+      color: #FFFFFF;
     }
 
     .prose pre {
@@ -940,7 +987,6 @@
       font-family: var(--font-sans);
       font-size: 0.84em;
       line-height: 1.55;
-      min-width: 480px;
     }
 
     .prose th {
@@ -988,51 +1034,82 @@
       gap: 10px;
     }
 
-    /* E-Ink Page-Turn Floating Bar */
-    .eink-pager {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: 14px;
-      z-index: 45;
-      display: none;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 8px;
-      background: var(--surface);
-      border: 1.5px solid var(--border-strong);
-      border-radius: 999px;
-      box-shadow: var(--shadow-md);
+    /* Concept Sheet & Reference Return Bar */
+    .concept-group-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 10px;
     }
 
-    body.show-pager .eink-pager {
-      display: inline-flex;
+    .concept-item-card {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      margin-bottom: 10px;
     }
 
-    .eink-pager button {
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 0.8rem;
+    .concept-item-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .concept-item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .concept-item-title {
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
       font-weight: 700;
       color: var(--ink);
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      white-space: nowrap;
+      margin: 0;
     }
 
-    .eink-pager button:hover {
-      background: var(--ink);
-      color: var(--bg);
+    .concept-item-desc {
+      font-size: 0.83rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      margin: 0 0 10px;
     }
 
-    .eink-pager-pct {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-variant-numeric: tabular-nums;
-      min-width: 46px;
-      text-align: center;
-      color: var(--ink-muted);
-      font-weight: 600;
+    .return-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+
+    .return-bar.show {
+      display: flex;
+    }
+
+    body[data-theme="eink"] .return-bar {
+      background: #FFFFFF;
+      border: 1.5px solid #000000;
+    }
+
+    .ref-card.highlighted {
+      border-color: var(--accent);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    body[data-theme="eink"] .ref-card.highlighted {
+      border: 2px solid #000000;
+      box-shadow: none;
     }
 
     /* ==========================================================================
@@ -1772,12 +1849,89 @@
         padding-bottom: 96px;
       }
 
-      body.show-pager:not(.focus-mode) .eink-pager {
-        bottom: calc(var(--bottom-nav-h) + 10px);
-      }
-
       .icon-btn .btn-label-desktop {
         display: none;
+      }
+    }
+
+    /* Mobile & BOOX Palma 2 Pro: Transform wide Markdown tables into stacked editorial cards (Zero horizontal scroll) */
+    @media (max-width: 720px) {
+      .table-wrap {
+        overflow-x: visible;
+        border: none;
+        background: transparent;
+        margin: 1.1em 0 1.5em;
+      }
+
+      .prose table,
+      .prose tbody,
+      .prose tr,
+      .prose td {
+        display: block;
+        width: 100%;
+      }
+
+      .prose thead {
+        display: none;
+      }
+
+      .prose tr {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        margin-bottom: 12px;
+        overflow: hidden;
+      }
+
+      body[data-theme="eink"] .prose tr {
+        border: 1.5px solid #000000;
+      }
+
+      .prose tr:last-child {
+        margin-bottom: 0;
+      }
+
+      .prose td {
+        text-align: left !important;
+        padding: 9px 13px;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.92em;
+        line-height: 1.62;
+      }
+
+      .prose td:first-child {
+        background: var(--surface-subtle);
+        font-family: var(--font-serif);
+        font-size: 0.98em;
+        font-weight: 700;
+        color: var(--ink);
+        border-bottom: 1px solid var(--border-strong);
+      }
+
+      .prose td:last-child {
+        border-bottom: none;
+      }
+
+      .prose td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-family: var(--font-sans);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: var(--ink-muted);
+        margin-bottom: 3px;
+      }
+
+      .prose td:first-child[data-label]::before {
+        font-size: 0.68rem;
+        margin-bottom: 2px;
+      }
+
+      .past-films-card {
+        padding: 14px 12px;
+        background: transparent;
+        border: none;
       }
     }
 
@@ -1932,12 +2086,6 @@
                     <button data-theme-set="night">야간</button>
                   </div>
                 </div>
-                <div class="typo-row">
-                  <span class="typo-label">페이지 넘김 바</span>
-                  <div class="typo-btn-group">
-                    <button id="pager-toggle-btn">자동</button>
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -2012,6 +2160,14 @@
           <span class="shelf-meta" id="ref-result-counter">0권 표시 중</span>
         </div>
 
+        <div class="return-bar" id="ref-return-bar">
+          <span id="ref-return-label">개념 링크에서 이동함</span>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button class="icon-btn" id="btn-ref-reset-filter" style="height:30px;">전체 보기</button>
+            <button class="icon-btn primary" id="btn-ref-return-note" style="height:30px;">← 읽던 노트로</button>
+          </div>
+        </div>
+
         <div class="filter-panel">
           <input type="search" id="ref-search-input" class="search-input-box" placeholder="도서명, 저자, 출판사, 핵심 개념(예: 자기기만, 값싼 은총, 푼크툼) 검색..." />
           <div class="filter-group" id="ref-status-filters">
@@ -2046,13 +2202,6 @@
       </div>
     </section>
   </main>
-
-  <!-- E-Ink / Focus Page-Turn Footer -->
-  <div class="eink-pager" id="eink-pager" role="region" aria-label="페이지 단위 넘김">
-    <button id="pager-prev" aria-label="이전 화면">▲ 이전 화면</button>
-    <span class="eink-pager-pct" id="pager-pct">0%</span>
-    <button id="pager-next" aria-label="다음 화면">▼ 다음 화면</button>
-  </div>
 
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-bottom-nav" aria-label="모바일 하단 메뉴">
@@ -2141,6 +2290,20 @@
     </div>
   </div>
 
+  <!-- Concept Reference Sheet Modal -->
+  <div class="overlay-backdrop" id="concept-modal" role="dialog" aria-modal="true" aria-label="개념 참고자료 연결">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-head">
+        <div>
+          <div class="section-eyebrow" style="margin-bottom:2px;">CONCEPT REFERENCE</div>
+          <h3 class="modal-title" id="concept-modal-title">개념</h3>
+        </div>
+        <button class="icon-btn" id="btn-close-concept">닫기</button>
+      </div>
+      <div class="modal-body" id="concept-modal-body"></div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2172,12 +2335,13 @@
         highlightQuery: '',
         tocItems: [],
         refFilters: { query: '', status: '전체', access: '전체', source: '전체' },
+        conceptReturnCtx: null,
+        highlightedRefTitles: [],
         prefs: {
           theme: 'paper',       // 'paper' | 'eink' | 'night'
           font: 'serif',        // 'serif' | 'sans'
           fontSize: 16.5,
           lineHeight: 1.92,
-          pagerMode: 'auto',    // 'auto' | 'on' | 'off'
           focusMode: false,
         },
       };
@@ -2253,12 +2417,126 @@
         return null;
       }
 
+      /* ----------------- Concept-to-Reference Dynamic Linker ---------------- */
+      const GENERIC_CONCEPT_STOPWORDS = new Set([
+        '텍스트', '이론', '비판', '개념', '구조', '형식', '영화', '소설', '서사', '장면', '대사', '해석', '권력', '윤리',
+      ]);
+
+      function extractConceptTerms(raw) {
+        const clean = String(raw || '').trim();
+        if (clean.length < 2) return { primary: [], fallback: [] };
+        if (/^\d[\d.,/\s분쪽%년편권]*$/.test(clean)) return { primary: [], fallback: [] };
+
+        const primary = new Set();
+        const fallback = new Set();
+
+        const noParen = clean.replace(/\([^)]*\)/g, '').trim();
+        if (noParen.length >= 2) primary.add(noParen);
+
+        // Parenthetical foreign/alias terms (e.g. Disinterestedness, Mauvaise foi)
+        for (const pm of clean.matchAll(/\(([^)]+)\)/g)) {
+          for (const sub of pm[1].split('/')) {
+            const s = sub.trim();
+            if (s.length >= 4) primary.add(s);
+          }
+        }
+
+        // Compound splits (e.g. "신념윤리 vs 책임윤리", "리얼리즘의 승리 / 징후적 독해")
+        for (const part of noParen.split(/\s*(?:\/|vs\.?|·|,|과\s|와\s)\s*/i)) {
+          const p = part.trim();
+          if (p.length >= 2 && !GENERIC_CONCEPT_STOPWORDS.has(p)) {
+            fallback.add(p);
+          }
+        }
+
+        // Core Korean sub-phrases (e.g. "대리 용서", "신념윤리", "카리스마적")
+        const words = noParen.split(/\s+/).filter(Boolean);
+        if (words.length >= 2) {
+          for (let i = 0; i < words.length - 1; i++) {
+            const bigram = `${words[i]} ${words[i + 1]}`;
+            if (bigram.length >= 4) fallback.add(bigram);
+          }
+        }
+        for (const w of words) {
+          const stem = w.replace(/(?:의|을|를|이|가|은|는|에|에서|으로|로)$/, '');
+          if (stem.length >= 4 && !GENERIC_CONCEPT_STOPWORDS.has(stem)) {
+            fallback.add(stem);
+          }
+        }
+
+        return { primary: Array.from(primary), fallback: Array.from(fallback) };
+      }
+
+      function lookupConcept(raw) {
+        const { primary, fallback } = extractConceptTerms(raw);
+        if (primary.length === 0 && fallback.length === 0) return null;
+
+        const refs = (state.tracker && state.tracker.references) || [];
+        const matchRefsWith = (terms) => refs.filter((r) => {
+          const hay = `${r.conceptsPlain} ${r.bookTitle} ${r.author}`.toLowerCase();
+          return terms.some((t) => hay.includes(t.toLowerCase()));
+        });
+
+        let matchedRefs = matchRefsWith(primary);
+        if (matchedRefs.length === 0 && fallback.length > 0) {
+          matchedRefs = matchRefsWith(fallback);
+        }
+
+        const allTerms = [...primary, ...fallback];
+        const refDocPaths = Object.keys(state.files).filter((p) =>
+          p.startsWith('notes/') && /(이론|참고도서)/.test(p)
+        );
+        const matchedDocs = [];
+
+        for (const dp of refDocPaths) {
+          const lines = (state.files[dp] || '').split('\n');
+          let h1 = dp;
+          let heading = '';
+          let found = null;
+
+          const findInDoc = (terms) => {
+            heading = '';
+            for (let i = 0; i < lines.length; i++) {
+              const ln = lines[i];
+              if (ln.startsWith('# ')) h1 = stripMdInline(ln.slice(2));
+              if (/^#{2,4}\s+/.test(ln)) heading = stripMdInline(ln.replace(/^#+\s+/, ''));
+              const isStrong = /^(\d+\.|#{2,4}|\|\s*\*\*|\s*-\s+\*\*개념|\s*-\s+\*\*`)/.test(ln);
+              if (!isStrong) continue;
+              const plain = stripMdInline(ln);
+              const hitTerm = terms.find((t) => plain.toLowerCase().includes(t.toLowerCase()));
+              if (hitTerm) {
+                let snippet = plain;
+                if (i + 1 < lines.length && /^\s*-\s+/.test(lines[i + 1])) {
+                  snippet = stripMdInline(lines[i + 1].replace(/^\s*-\s+/, ''));
+                }
+                return { path: dp, docTitle: h1.replace(/^\[[^\]]+\]\s*/, ''), heading, snippet: snippet.slice(0, 200), hitTerm };
+              }
+            }
+            return null;
+          };
+
+          found = findInDoc(primary);
+          if (!found && fallback.length > 0) found = findInDoc(fallback);
+          if (found) matchedDocs.push(found);
+        }
+
+        if (matchedRefs.length === 0 && matchedDocs.length === 0) return null;
+        return { raw: String(raw).trim(), terms: allTerms, matchedRefs, matchedDocs };
+      }
+
       /* ------------------------- Markdown Renderer ------------------------- */
       function renderInline(text, highlightQuery) {
         const codeTokens = [];
         let s = String(text || '').replace(/`([^`]+)`/g, (_, code) => {
           const idx = codeTokens.length;
-          codeTokens.push('<code>' + escapeHtml(code) + '</code>');
+          const conceptHit = lookupConcept(code);
+          if (conceptHit) {
+            codeTokens.push(
+              `<button type="button" class="concept-chip" data-concept="${escapeHtml(code)}" title="참고자료·이론 해설 보기">${escapeHtml(code)}</button>`
+            );
+          } else {
+            codeTokens.push('<code>' + escapeHtml(code) + '</code>');
+          }
           return `\u0000CODE${idx}\u0000`;
         });
 
@@ -2386,12 +2664,13 @@
               rows.push(splitPipeRow(lines[i]));
               i++;
             }
+            const cleanHeaders = headers.map((h) => stripMdInline(h));
             const thead = `<thead><tr>${headers.map((h, idx) =>
               `<th style="text-align:${aligns[idx] || 'left'}">${renderInline(h, highlightQuery)}</th>`
             ).join('')}</tr></thead>`;
             const tbody = `<tbody>${rows.map((r) =>
               `<tr>${headers.map((_, idx) =>
-                `<td style="text-align:${aligns[idx] || 'left'}">${renderInline(r[idx] || '', highlightQuery)}</td>`
+                `<td data-label="${escapeHtml(cleanHeaders[idx] || '')}" style="text-align:${aligns[idx] || 'left'}">${renderInline(r[idx] || '', highlightQuery)}</td>`
               ).join('')}</tr>`
             ).join('')}</tbody>`;
             out.push(`<div class="table-wrap"><table>${thead}${tbody}</table></div>`);
@@ -2597,11 +2876,11 @@
             return {
               bookTitle,
               author,
-              editionHtml: renderInline(editionRaw),
+              editionRaw,
               editionPlain: stripMdInline(editionRaw),
-              provHtml: renderInline(provRaw),
+              provRaw,
               provPlain,
-              conceptsHtml: renderInline(conceptsRaw),
+              conceptsRaw,
               conceptsPlain: stripMdInline(conceptsRaw),
               statusPlain,
               statusType,
@@ -2783,7 +3062,7 @@
       }
 
       function applyPrefs() {
-        const { theme, font, fontSize, lineHeight, focusMode, pagerMode } = state.prefs;
+        const { theme, font, fontSize, lineHeight, focusMode } = state.prefs;
         document.body.setAttribute('data-theme', theme);
         document.body.setAttribute('data-font', font);
         document.body.style.setProperty('--reader-size', `${fontSize}px`);
@@ -2810,23 +3089,6 @@
         $('mobile-theme-label').textContent = themeNames[theme] || '서재';
         $('font-size-val').textContent = String(fontSize);
         $('focus-btn-label').textContent = focusMode ? '나가기' : '집중';
-        $('pager-toggle-btn').textContent = pagerMode === 'auto' ? '자동 (E-Ink)' : (pagerMode === 'on' ? '항상 켜기' : '끄기');
-
-        updatePagerVisibility();
-      }
-
-      function updatePagerVisibility() {
-        const inReadableView = state.currentView === 'archive' || state.currentView === 'past';
-        const isMobileReader = window.innerWidth <= 960
-          ? $('archive-layout').getAttribute('data-mobile-stage') === 'reader' || state.currentView === 'past'
-          : true;
-        const shouldShow =
-          state.sourceMode !== 'locked' &&
-          inReadableView &&
-          isMobileReader &&
-          (state.prefs.pagerMode === 'on' ||
-            (state.prefs.pagerMode === 'auto' && (state.prefs.theme === 'eink' || state.prefs.focusMode)));
-        document.body.classList.toggle('show-pager', Boolean(shouldShow));
       }
 
       /* ------------------------- Rendering Views ------------------------- */
@@ -2899,7 +3161,6 @@
           state.prefs.focusMode = false;
           applyPrefs();
         }
-        updatePagerVisibility();
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
 
@@ -2954,7 +3215,6 @@
         $('archive-layout').setAttribute('data-mobile-stage', 'reader');
         renderShelf();
         renderActiveDocument();
-        updatePagerVisibility();
 
         // Scroll either to first search highlight or saved scroll position
         requestAnimationFrame(() => {
@@ -3011,7 +3271,6 @@
         $('archive-layout').setAttribute('data-mobile-stage', 'reader');
         $('doc-tabs').innerHTML = `<button class="doc-tab active">${escapeHtml(label)}</button>`;
         renderDocumentContent(path, null);
-        updatePagerVisibility();
       }
 
       function renderActiveDocument() {
@@ -3221,6 +3480,14 @@
 
         $('ref-result-counter').textContent = `${filtered.length} / ${refs.length}권 표시 중`;
 
+        const returnBar = $('ref-return-bar');
+        if (state.conceptReturnCtx) {
+          returnBar.classList.add('show');
+          $('ref-return-label').textContent = `“${state.conceptReturnCtx.concept}” 개념에서 연결됨`;
+        } else {
+          returnBar.classList.remove('show');
+        }
+
         if (filtered.length === 0) {
           $('ref-grid').innerHTML = `<div class="status-banner" style="grid-column:1/-1;">조건에 맞는 참고자료가 없습니다. 필터를 초기화해 보세요.</div>`;
           return;
@@ -3228,8 +3495,9 @@
 
         $('ref-grid').innerHTML = filtered.map((r) => {
           const badgeLabel = r.statusType === 'active' ? '진행 중' : (r.statusType === 'done' ? '학습 완료' : '대기 중');
+          const isHl = state.highlightedRefTitles.includes(r.bookTitle);
           return `
-            <article class="ref-card">
+            <article class="ref-card ${isHl ? 'highlighted' : ''}">
               <div class="ref-card-head">
                 <h3 class="ref-book-title">${escapeHtml(r.bookTitle)}<span class="ref-author">${escapeHtml(r.author)}</span></h3>
                 <span class="status-badge ${r.statusType}">${badgeLabel}</span>
@@ -3237,15 +3505,15 @@
               <div class="ref-detail-list">
                 <div class="ref-detail-row">
                   <span class="ref-key">추천 판본</span>
-                  <span class="ref-edition">${r.editionHtml}</span>
+                  <span class="ref-edition">${renderInline(r.editionRaw)}</span>
                 </div>
                 <div class="ref-detail-row">
                   <span class="ref-key">등장 출처</span>
-                  <span>${r.provHtml}</span>
+                  <span>${renderInline(r.provRaw)}</span>
                 </div>
                 <div class="ref-detail-row">
                   <span class="ref-key">핵심 개념</span>
-                  <span>${r.conceptsHtml}</span>
+                  <span>${renderInline(r.conceptsRaw)}</span>
                 </div>
               </div>
               <div class="ref-foot">
@@ -3255,6 +3523,66 @@
             </article>
           `;
         }).join('');
+      }
+
+      function openConceptSheet(rawConcept) {
+        const hit = lookupConcept(rawConcept);
+        if (!hit) {
+          showToast(`연결된 참고자료를 찾을 수 없습니다: ${rawConcept}`);
+          return;
+        }
+
+        $('concept-modal-title').textContent = hit.raw;
+        const parts = [];
+
+        if (hit.matchedRefs.length > 0) {
+          parts.push(`<div class="concept-group-label">연결된 참고자료 대기열 (${hit.matchedRefs.length}권)</div>`);
+          for (const r of hit.matchedRefs) {
+            const badgeLabel = r.statusType === 'active' ? '진행 중' : (r.statusType === 'done' ? '학습 완료' : '대기 중');
+            parts.push(`
+              <div class="concept-item-card">
+                <div class="concept-item-head">
+                  <h4 class="concept-item-title">${escapeHtml(r.bookTitle)} <span class="ref-author">${escapeHtml(r.author)}</span></h4>
+                  <span class="status-badge ${r.statusType}">${badgeLabel}</span>
+                </div>
+                <p class="concept-item-desc">
+                  <strong>최우선 판본:</strong> ${escapeHtml(r.editionPlain)}<br />
+                  <strong>핵심 연결:</strong> ${escapeHtml(r.conceptsPlain)}
+                </p>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  <button class="icon-btn primary" data-jump-ref-book="${escapeHtml(r.bookTitle)}" data-jump-concept="${escapeHtml(hit.raw)}" style="height:34px; padding:0 12px;">
+                    참고자료 탭에서 보기 →
+                  </button>
+                </div>
+              </div>
+            `);
+          }
+        }
+
+        const relevantDocs = hit.matchedDocs.filter((d) => !(state.currentView === 'archive' && state.activeDocPath === d.path));
+        const docsToShow = relevantDocs.length > 0 ? relevantDocs : hit.matchedDocs;
+
+        if (docsToShow.length > 0) {
+          parts.push(`<div class="concept-group-label" style="${parts.length ? 'margin-top:18px;' : ''}">이론 · 도서 레퍼런스 해설</div>`);
+          for (const d of docsToShow) {
+            const isSameDoc = state.currentView === 'archive' && state.activeDocPath === d.path;
+            parts.push(`
+              <div class="concept-item-card">
+                <div class="concept-item-head">
+                  <h4 class="concept-item-title">${escapeHtml(d.docTitle)}</h4>
+                </div>
+                ${d.heading ? `<div style="font-size:0.76rem; color:var(--accent); font-weight:700; margin-bottom:4px;">${escapeHtml(d.heading)}</div>` : ''}
+                <p class="concept-item-desc">${escapeHtml(d.snippet)}${d.snippet.length >= 200 ? '…' : ''}</p>
+                ${isSameDoc
+                  ? `<span class="shelf-meta">현재 보고 있는 문서입니다</span>`
+                  : `<button class="icon-btn" data-jump-theory-path="${escapeHtml(d.path)}" data-jump-theory-term="${escapeHtml(d.hitTerm)}" style="height:34px; padding:0 12px;">이론 해설 문서로 이동 →</button>`}
+              </div>
+            `);
+          }
+        }
+
+        $('concept-modal-body').innerHTML = parts.join('');
+        $('concept-modal').classList.add('open');
       }
 
       /* ---------------------- Past Films Rendering ---------------------- */
@@ -3543,7 +3871,6 @@
         const maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
         const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100)));
         $('reading-progress-bar').style.width = `${pct}%`;
-        $('pager-pct').textContent = `${pct}%`;
 
         if (state.currentView === 'archive' && state.activeDocPath) {
           clearTimeout(updateReadingProgress._saveT);
@@ -3553,21 +3880,12 @@
         }
       }
 
-      function pageJump(direction) {
-        const step = Math.round(window.innerHeight * 0.82);
-        window.scrollBy({
-          top: direction * step,
-          behavior: state.prefs.theme === 'eink' ? 'auto' : 'smooth',
-        });
-      }
-
       /* ------------------------- Event Bindings ------------------------- */
       function bindEvents() {
         // Brand home
         $('brand-home').addEventListener('click', () => {
           switchView('archive');
           $('archive-layout').setAttribute('data-mobile-stage', 'shelf');
-          updatePagerVisibility();
         });
 
         // Navigation tabs (Desktop + Mobile bottom)
@@ -3576,7 +3894,9 @@
             const v = btn.dataset.view;
             if (v === 'archive' && state.currentView === 'archive' && window.innerWidth <= 960) {
               $('archive-layout').setAttribute('data-mobile-stage', 'shelf');
-              updatePagerVisibility();
+            }
+            if (v === 'references' && !state.conceptReturnCtx) {
+              state.highlightedRefTitles = [];
             }
             switchView(v);
           });
@@ -3623,12 +3943,17 @@
             applyPrefs();
           }
           $('archive-layout').setAttribute('data-mobile-stage', 'shelf');
-          updatePagerVisibility();
           window.scrollTo({ top: 0, behavior: 'auto' });
         });
 
-        // Switch doc tab & footer nav
+        // Switch doc tab, footer nav, internal links, and concept chips inside reader
         $('reader-pane').addEventListener('click', (e) => {
+          const chip = e.target.closest('.concept-chip[data-concept]');
+          if (chip) {
+            e.preventDefault();
+            openConceptSheet(chip.dataset.concept);
+            return;
+          }
           const tab = e.target.closest('[data-switch-doc]');
           if (tab) {
             state.activeDocPath = tab.dataset.switchDoc;
@@ -3645,14 +3970,81 @@
           }
         });
 
-        // Internal links anywhere else (tracker completed list, profile, past films)
+        // Internal links & concept chips anywhere else (tracker, reference cards, past films)
         $('app-main').addEventListener('click', (e) => {
           if (e.target.closest('#reader-pane')) return;
+          const chip = e.target.closest('.concept-chip[data-concept]');
+          if (chip) {
+            e.preventDefault();
+            openConceptSheet(chip.dataset.concept);
+            return;
+          }
           const internal = e.target.closest('[data-internal-path]');
           if (internal) {
             e.preventDefault();
             openAnyPath(internal.dataset.internalPath);
           }
+        });
+
+        // Concept Reference Sheet Modal interactions
+        const closeConcept = () => $('concept-modal').classList.remove('open');
+        $('btn-close-concept').addEventListener('click', closeConcept);
+        $('concept-modal').addEventListener('click', (e) => {
+          if (e.target === $('concept-modal')) {
+            closeConcept();
+            return;
+          }
+          const refBtn = e.target.closest('[data-jump-ref-book]');
+          if (refBtn) {
+            const bookTitle = refBtn.dataset.jumpRefBook;
+            const concept = refBtn.dataset.jumpConcept || bookTitle;
+            if (state.currentView === 'archive' && state.activeDocPath) {
+              state.conceptReturnCtx = {
+                workKey: state.activeWorkKey,
+                docPath: state.activeDocPath,
+                scrollY: window.scrollY,
+                concept,
+              };
+            }
+            closeConcept();
+            state.refFilters = { query: bookTitle, status: '전체', access: '전체', source: '전체' };
+            state.highlightedRefTitles = [bookTitle];
+            $('ref-search-input').value = bookTitle;
+            renderReferencesView();
+            switchView('references');
+            return;
+          }
+          const docBtn = e.target.closest('[data-jump-theory-path]');
+          if (docBtn) {
+            const p = docBtn.dataset.jumpTheoryPath;
+            const term = docBtn.dataset.jumpTheoryTerm || '';
+            closeConcept();
+            openAnyPath(p, term);
+          }
+        });
+
+        // Return bar inside Reference Queue view
+        $('btn-ref-return-note').addEventListener('click', () => {
+          const ctx = state.conceptReturnCtx;
+          state.conceptReturnCtx = null;
+          state.highlightedRefTitles = [];
+          state.refFilters.query = '';
+          $('ref-search-input').value = '';
+          renderReferencesView();
+          if (ctx && ctx.docPath) {
+            openAnyPath(ctx.docPath);
+            requestAnimationFrame(() => window.scrollTo({ top: ctx.scrollY || 0, behavior: 'auto' }));
+          } else {
+            switchView('archive');
+          }
+        });
+
+        $('btn-ref-reset-filter').addEventListener('click', () => {
+          state.conceptReturnCtx = null;
+          state.highlightedRefTitles = [];
+          state.refFilters = { query: '', status: '전체', access: '전체', source: '전체' };
+          $('ref-search-input').value = '';
+          renderReferencesView();
         });
 
         // Typography Popover
@@ -3697,22 +4089,11 @@
           });
         });
 
-        $('pager-toggle-btn').addEventListener('click', () => {
-          const order = ['auto', 'on', 'off'];
-          state.prefs.pagerMode = order[(order.indexOf(state.prefs.pagerMode) + 1) % order.length];
-          savePrefs();
-          applyPrefs();
-        });
-
         // Focus E-Book Reader Toggle
         $('btn-focus').addEventListener('click', () => {
           state.prefs.focusMode = !state.prefs.focusMode;
           applyPrefs();
         });
-
-        // E-Ink Page-Turn Buttons
-        $('pager-prev').addEventListener('click', () => pageJump(-1));
-        $('pager-next').addEventListener('click', () => pageJump(1));
 
         // TOC Drawer
         $('btn-toc').addEventListener('click', () => $('toc-drawer').classList.add('open'));
@@ -3735,6 +4116,7 @@
         // Reference Queue Filters
         $('ref-search-input').addEventListener('input', (e) => {
           state.refFilters.query = e.target.value;
+          state.highlightedRefTitles = [];
           renderReferencesView();
         });
         $('ref-status-filters').addEventListener('click', (e) => {
@@ -3827,6 +4209,7 @@
           if (e.key === 'Escape') {
             $('search-modal').classList.remove('open');
             $('sync-modal').classList.remove('open');
+            $('concept-modal').classList.remove('open');
             $('toc-drawer').classList.remove('open');
             $('typo-popover').classList.remove('open');
             return;
@@ -3838,7 +4221,6 @@
         });
 
         window.addEventListener('scroll', updateReadingProgress, { passive: true });
-        window.addEventListener('resize', updatePagerVisibility);
       }
 
       /* ---------------------- Startup Data Bootstrap ---------------------- */
